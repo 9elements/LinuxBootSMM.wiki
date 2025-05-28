@@ -1,5 +1,3 @@
-# Proposed design approach
-
 There are two possible ways of implementing SMM in the payload: either moving out the SMM setup code from firmware (coreboot)
 completely (reffered to later as **SMM payload**), or hooking up the payload-owned SMI handler to coreboot's SMI handler, and let 
 it implement specific features (reffered to later as **MM payload**).

@@ -30,7 +30,7 @@ ensure the SMBASE for each CPU is different so that State Save Areas do not over
 coreboot, if built for x86, takes care of initializing SMM. When HAVE_SMI_HANDLER is set to "y" (which is the case for most of the supported x86 boards), source files responsible for SMM init ```src/cpu/x86/smm``` are compiled as part of ramstage class [[2]](#2), [[3]](#3).
 The ramstage is one of the multiple coreboot stages that are each compiled as separate binaries and compressed into CBFS. ramstage is responsible for main device init, so i.a. SMM init [[4]](#4). The coreboot stages are shown at Fig. 1.
 <figure>
-  <img src="figures/coreboot_stages.png" alt="description">
+  <img src="https://github.com/9elements/LinuxBootSMM/blob/main/figures/coreboot_stages.png" alt="description">
   <figcaption>Figure 1: coreboot - Platform Initialization Stages<a href=#4>[4]</a>CC-by 4.0 the coreboot project</figcaption>
 </figure>
 <br>
@@ -126,7 +126,7 @@ For more details about actual implementation of SMMSTORE and SMMSTOREv2, we refe
 ## Overview of EDK2 SMM initialization
 EDK2 implements the SMM initialization as specified in UEFI PI Specification [[12]](#12), that is, it implements SMM Initial Program Loader (IPL) which loads SMM into SMRAM and then starts SMM services. This takes place in the Driver Execution Phase Environment (DXE) stage of EDK2. Stages of EDK2 are shown in Fig. 2.
 <figure>
-  <img src="figures/edk2_stages.png" alt="description">
+  <img src="https://github.com/9elements/LinuxBootSMM/blob/main/figures/edk2_stages.png" alt="description">
   <figcaption>Figure 2: EDK2 stages - Platform Initialization Stages<a href=#4>[4]</a>, CC-by 4.0 the coreboot project</figcaption>
 </figure>
 <br>

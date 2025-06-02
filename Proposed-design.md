@@ -198,7 +198,7 @@ sequenceDiagram
 
 The demo (and how to run it) of the above described concept is further described in a dedicated 
 [README](../poc/README.md). More in depth discussion on implementation of the PoC of MM payload in
-Linux kernel is given in dedicated [wiki page]().
+Linux kernel is given in dedicated [wiki page](Proof-of-Concept-(PoC)).
 
 ## References
 <a id="1">[1]</a> [70378: drivers/smm_payload_interface: Add initial support for SMM payload](https://review.coreboot.org/c/coreboot/+/70378) \

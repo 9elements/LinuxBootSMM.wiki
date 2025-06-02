@@ -126,8 +126,81 @@ There are two main flaws in this approach when implemented with Linux:
  As a consequence, we switch the design to the MM payload approach. The details on this approach are given in below.
 
 ## Current design approach - MM payload
+In MM payload approach, it is assumed that coreboot takes care of SMBASE relocation and installing the permantent handler.
+coreboot's permanent handler effectively acts as a "bridge" between coreboot-owned and payload-owned handlers. The general idea
+of MM payload was designed for EDK2 [[3]](#3), and the detailed overview is omitted here. Instead, in this document we put focus on
+how the MM payload concept can be implemented with Linux as a payload.
 
+Some of the ideas are shared with SMM payload approach, and namely:
+- The parsers are conceptually the same, the SoC specific SMM registers are not needed in Linux anymore, hence
+the *smm_registers* parser is omitted. On the other hand, we have new parser *mm_info* which contains additional informations
+that are needed such as the architecture for which coreboot was compiled (32 or 64bit).
+- On the S3 resume, the idea is the same as before - coreboot saves the entry point for the Linux-owned handler.
+
+The responsibilites of the "loader" driver are bit more different:
+- it has place the handler in lower 4GB of the memory (this is because we can not assume that coreboot will be in long mode
+while trying to copy the handler to SMRAM)
+- perform relocations (still outside of SMRAM)
+- calculate offsets of the entrypoints
+- fill out the header with offsets, signature and handler's size
+- fire out an SMI with address where loader placed the handler
+
+At this point, remaining work is done by the MM payload interface, and namely:
+- it checks whether the header is indeed placed at given address
+- if that's the case the handler is being copied to the dedicated SMRAM region
+- entry point is calculated based on coreboot bitness and offsets provided by the loader driver.
+
+Fig. 1 shows the execution flow of the loader driver. 
+```mermaid
+sequenceDiagram
+    box Linux kernel (as payload)
+        participant mm_loader
+    end
+    box coreboot ramstage (in SMM context)
+        participant smihandler
+        participant payload_mm_payload/smi
+        
+    end
+    
+    mm_loader ->>mm_loader: entry_point = place_handler(void)
+    mm_loader->>mm_loader: register_entry_point(cb_data, entry_point)
+    mm_loader ->> smihandler: trigger_smi(register, entry_point)
+    smihandler->>smihandler: southbridge_smi_payload(save_state_ops)
+    smihandler->>payload_mm_interface/smi: payload_mm_exec_interface(register, entry_point)
+    payload_mm_interface/smi->>payload_mm_interface/smi: payload_mm_load(entry_point)
+    payload_mm_interface/smi->>payload_mm_interface/smi: payload_mm_get_entrypoint(region_base, region_size)
+    payload_mm_interface/smi-->>smihandler: status
+    smihandler-->>mm_loader: rsm
+```
+<figcaption>Figure 1: Execution flow for MM payload initialization with Linux</figcaption>
+<br>
+After MM payload is initialized, all upcoming SMIs will eventually land in payload-owned SMI handler. The execution flow is given in Fig. 2.
+
+```mermaid
+sequenceDiagram
+    box coreboot ramstage (in SMM context)
+        participant smihandler
+        participant payload_mm_payload/smi
+    end
+    box Linux kernel (in SMM context)
+        participant mm_handler
+    end
+
+    smihandler->>smihandler: southbridge_smi(save_state_ops)
+    smihandler->>payload_mm_payload/smi: payload_mm_call_entrypoint(context)
+    payload_mm_payload/smi->>mm_handler: mm_entrypoint(context)
+    note right of mm_handler: context shall contain arguments for the handler based on the purpose of the issued SMI
+    mm_handler-->>smihandler: *restores registers to the pre-Linux state*
+    smihandler->>smihandler: rsm
+```
+<figcaption>Figure 2: Normal SMI handling flow for MM payload with Linux</figcaption>
+<br>
+
+The demo (and how to run it) of the above described concept is further described in a dedicated 
+[README](../poc/README.md). More in depth discussion on implementation of the PoC of MM payload in
+Linux kernel is given in dedicated [wiki page]().
 
 ## References
 <a id="1">[1]</a> [70378: drivers/smm_payload_interface: Add initial support for SMM payload](https://review.coreboot.org/c/coreboot/+/70378) \
-<a id="2">[2]</a> [10. Boot Paths - UEFI PI Specification](https://uefi.org/specs/PI/1.8/V1_Boot_Paths.html#boot-paths) 
+<a id="2">[2]</a> [10. Boot Paths - UEFI PI Specification](https://uefi.org/specs/PI/1.8/V1_Boot_Paths.html#boot-paths) \
+<a id="3">[3]</a> [link to the blog post about MM payload (add when publshed)]()

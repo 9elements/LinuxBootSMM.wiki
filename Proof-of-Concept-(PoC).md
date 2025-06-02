@@ -1,4 +1,4 @@
-This page describes the PoC implementation of MM payload. The design itself is described in dedicated [page](wiki/Proposed-design), and here we discuss less about the flow, and more about the implementation.
+This page describes the PoC implementation of MM payload. The design itself is described in dedicated [page](Proposed-design), and here we discuss less about the flow, and more about the implementation.
 
 ## Loader module
 

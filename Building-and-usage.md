@@ -1,4 +1,4 @@
-The demo image can be build using the [LinuxBootSMM Builder](https://github.com/micgor32/linuxbootsmm-builder) script. The script can be also used to generate the images used for [integration tests](https://github.com/micgor32/linuxbootsmm-builder/integration/README.md).
+The demo image can be build using the [LinuxBootSMM Builder](https://github.com/micgor32/linuxbootsmm-builder) script. The script can be also used to generate the images used for [integration tests](https://github.com/micgor32/linuxbootsmm-builder/blob/master/integration/README.md).
 
 ## Demo image
 An example coreboot image with LinuxBootSMM as a payload, targeting QEMU Q35 can be generated and started by running:

@@ -11,9 +11,8 @@ qemu-system-x86_64 -bios build/coreboot.rom -M q35 -serial stdio
 
 ## Considerations when creating custom configuration files (coreboot)
 In general providing custom configs should not introduce and unexpected errors during the compilation (does **not** apply to the rom image being functional!), as long as the following configuration options are enabled:
-- `CONFIG_SMM_PAYLOAD_INTERFACE`: this tells coreboot to enable SMM payload driver.
-- `CONFIG_SMM_PAYLOAD_INTERFACE_PAYLOAD_MM`: enables MM payload interface, needed by Linux to preform post-boot unlock/lock.
-- `CONFIG_PAYLOAD_LINUXBOOT`: enables LinuxBoot
+- `CONFIG_PAYLOAD_MM_INTERFACE`: enables MM payload interface, needed to communicate with Linux driver.
+- `CONFIG_PAYLOAD_LINUXBOOT`: enables LinuxBoot.
 - `CONFIG_LINUXBOOT_KERNEL_PATH="/tmp/coreboot-git/site-local/Image"`: the builder tool compiles patched Linux kernel separetely and places it under `site-local/Image`, without this path being specified, coreboot would compile unpatched Linux kernel during the its own compile process.
 - `CONFIG_LINUXBOOT_INITRAMFS_PATH="/tmp/coreboot-git/site-local/initramfs_u-root.cpio"`: similarly as with the kernel, initramfs is build separately from coreboot by the builder.
 - `CONFIG_DEBUG_SMI`: enables more verbose boot logs with regards to SMIs.
@@ -26,5 +25,5 @@ In general, regardless of SMP, the following options should stay enabled in a cu
  - `CONFIG_GOOGLE_COREBOOT_TABLE`: enables interface for accessing coreboot table.
  - `CONFIG_GOOGLE_FRAMEBUFFER_COREBOOT`: enables the kernel to search for a framebuffer in the coreboot table.
  - `CONFIG_GOOGLE_MEMCONSOLE_COREBOOT`: enables the kernel to search for a firmware log in the coreboot table.
- - `CONFIG_SMM_DRIVER`: enables the support for SMM handling in Linux.
+ - `CONFIG_COREBOOT_PAYLOAD_MM`: enables the support for SMM handling in Linux.
  - `CONFIG_DEBUG_KERNEL`: (optional) makes kernel more verbose, i.a. enables more logs when issuing SMIs.

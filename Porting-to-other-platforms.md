@@ -86,10 +86,12 @@ static struct lb_entry_context context = {
 	.acpi_base = ACPI_BASE_ADDRESS + PM1_CNT,
 };
 ```
-Please note that it payload's handler has no way to verify whether the provided definitions are valid - it simply has no idea on which platform it does run, neither during compile time, nor on the runtime. Hence it is important to verify whether the definitions are correct. Usually, the format in which bytes are written is `pm1_cnt + 0/1 -> ACPI_BASE_ADDRESS + PM1_CNT`. This can be useful when debugging for other platforms.
+Please note that it payload's handler has no way to verify whether the provided definitions are valid - it simply has no idea on which platform it does run, neither during compile time, nor on the runtime. Hence it is important to verify whether the definitions are correct. Usually, the format in which bytes are written is `pm1_cnt + 0/1 -> ACPI_BASE_ADDRESS + PM1_CNT (offset)`. This can be useful when debugging for other platforms. <br>
+Summarizing, when porting the support for the handler, we need to provide the PM1_CNT, which on most of the Intel SoCs obtained by reading from `ACPI_BASE_ADDRESS` + `PM1_CNT (offset)`. The base address, and the offset has to be provided by the vendor. Taking RaptorLake as an example, we have base `0x1800` [[2]](#2), and  offset `0x04` (common for all Intel SoCs). Similarly, for AMD SoCs the situation is similar, we also need know base address and offset (`0x62` for all AMD SoCs supported by coreboot).
 
 ## Other higher level features to be implemented
-Next step for LinuxBootSMM would be to implement variable store that could replace coreboot's SMMSTORE
+Next step for LinuxBootSMM would be to implement variable store that could replace coreboot's SMMSTORE. This, however, should be done in C rather than in pure assembly.
 
 ## References
-<a id="1">[1]</a> [Advanced Configuration and Power Interface (ACPI) Specification](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/)
+<a id="1">[1]</a> [Advanced Configuration and Power Interface (ACPI) Specification](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/) \
+<a id="2">[2]</a> [soc/intel/alderlake/include/soc/iomap.h](https://github.com/coreboot/coreboot/blob/0cdd4125bea28bdf150fd13067cc8abce0410869/src/soc/intel/alderlake/include/soc/iomap.h)

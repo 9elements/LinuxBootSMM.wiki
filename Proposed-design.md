@@ -158,7 +158,7 @@ sequenceDiagram
     end
     box coreboot ramstage (in SMM context)
         participant smihandler
-        participant payload_mm_payload/smi
+        participant payload_mm_interface/smi
         
     end
     

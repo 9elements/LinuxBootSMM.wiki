@@ -2,12 +2,12 @@ This page describes the PoC implementation of MM payload. The design itself is d
 
 ## Loader module
 As mentioned in the design page, the loader has to:
-- place the handler in lower 4GB of the memory 
+- place the handler in the lower 4GB of the memory 
 - perform relocations and calculate offsets of the entrypoints
 - fill out the header with offsets, signature and handler's size
-- and fire out an SMI with address where loader placed the handler.
+- and fire out an SMI with the address where the loader placed the handler.
 
-The handler is compiled as separate binary and later included in a object that is visible to the loader:
+The handler is compiled as a separate binary and later included in an object that is visible to the loader:
 ```asm
 SYM_DATA_START(mm_blob)
 	.incbin	"drivers/firmware/google/mm_handler/handler.bin"
@@ -17,9 +17,8 @@ SYM_DATA_START(mm_relocs)
 	.incbin	"drivers/firmware/google/mm_handler/handler.relocs"
 SYM_DATA_END(mm_relocs)
 ```
-this object will be then copied to the so called shared buffer - a arbitrary address in the lower 4GB of memory:
+this object will then be copied to the so called shared buffer - an arbitrary address in the lower 4GB of memory:
 ```c
-unsigned long phys_base;
 blob_size = mm_payload_size_needed();
 shared_buffer = (void *)__get_free_pages(GFP_DMA32, get_order(blob_size));
 

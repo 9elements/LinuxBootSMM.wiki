@@ -128,7 +128,7 @@ There are two main flaws in this approach when implemented with Linux:
 ## Current design approach - MM payload
 In MM payload approach, it is assumed that coreboot takes care of SMBASE relocation and installing the permantent handler.
 coreboot's permanent handler effectively acts as a "bridge" between coreboot-owned and payload-owned handlers. The general idea
-of MM payload was designed for EDK2 [[3]](#3), and the detailed overview is omitted here. Instead, in this document we put focus on
+of MM payload was designed for EDK2, as a consequence of a design flaw in coreboot's UEFI Secure Boot handling [[3]](#3), and the detailed overview is omitted here. Instead, in this document we put focus on
 how the MM payload concept can be implemented with Linux as a payload.
 
 Some of the ideas are shared with SMM payload approach, and namely:
@@ -203,4 +203,4 @@ Linux kernel is given in dedicated [wiki page](Proof-of-Concept-(PoC)).
 ## References
 <a id="1">[1]</a> [70378: drivers/smm_payload_interface: Add initial support for SMM payload](https://review.coreboot.org/c/coreboot/+/70378) \
 <a id="2">[2]</a> [10. Boot Paths - UEFI PI Specification](https://uefi.org/specs/PI/1.8/V1_Boot_Paths.html#boot-paths) \
-<a id="3">[3]</a> [link to the blog post about MM payload (add when publshed)]()
+<a id="3">[3]</a> [KeyHijack: The Design Flaw in coreboot’s UEFI Secure Boot Support](https://9esec.io/blog/keyhijack-the-design-flaw-in-coreboots-uefi-secure-boot-support/)

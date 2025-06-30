@@ -52,7 +52,7 @@ void smihandler_southbridge_apmc(
 			pmc_disable_pm1_control(SCI_EN);
 		break;
 	case APM_CNT_ACPI_ENABLE:
-+		context.command = PAYLOAD_MM_ACPI_DISABLE;
++		context.command = PAYLOAD_MM_ACPI_ENABLE;
 +		mm_payload_ret = payload_mm_call_entrypoint(context);
 +		if (mm_payload_ret)
 			pmc_enable_pm1_control(SCI_EN);
